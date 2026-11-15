@@ -36,3 +36,7 @@ build/
 .env.*
 !.env.example
 application-local.properties
+
+### Frontend ###
+frontend/node_modules/
+frontend/dist/
