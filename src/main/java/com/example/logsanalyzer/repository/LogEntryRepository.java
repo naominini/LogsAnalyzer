@@ -1,0 +1,28 @@
+package com.example.logsanalyzer.repository;
+
+import com.example.logsanalyzer.entity.LogEntry;
+import com.example.logsanalyzer.entity.LogLevel;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface LogEntryRepository extends JpaRepository<LogEntry, Long> {
+
+    Page<LogEntry> findByLogFileId(Long logFileId, Pageable pageable);
+
+    Page<LogEntry> findByLogFileIdAndLevel(Long logFileId, LogLevel level, Pageable pageable);
+
+    long countByLogFileId(Long logFileId);
+
+    @Query("""
+            select e.level as level, count(e) as total
+            from LogEntry e
+            where e.logFile.id = :fileId
+            group by e.level
+            """)
+    List<LevelCount> countByLevel(@Param("fileId") Long fileId);
+}
