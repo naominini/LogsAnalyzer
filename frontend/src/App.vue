@@ -5,6 +5,7 @@ import { listaFisiere } from './api/logApi'
 import { autentifica, inregistreaza } from './api/authApi'
 import UploadForm from './components/UploadForm.vue'
 import FileList from './components/FileList.vue'
+import AdminPanel from './components/AdminPanel.vue'
 
 const fisiere = ref([])
 const token = ref(localStorage.getItem('token'))
@@ -151,6 +152,7 @@ onMounted(async () => {
 
       <UploadForm @incarcat="incarcaLista" />
       <FileList :fisiere="fisiere" />
+      <AdminPanel v-if="rol === 'ADMIN'" />
     </div>
   </main>
 </template>
