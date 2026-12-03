@@ -29,12 +29,12 @@ public class LogFileService {
 
     private final LogFileRepository fisiere;
     private final LogEntryRepository intrari;
-    private final LogParser parser;
+    private final SpringLogParser parser;
     private final int dimensiuneLot;
 
     public LogFileService(LogFileRepository fisiere,
                           LogEntryRepository intrari,
-                          LogParser parser,
+                          SpringLogParser parser,
                           @Value("${app.upload.dimensiune-lot:1000}") int dimensiuneLot) {
         this.fisiere = fisiere;
         this.intrari = intrari;

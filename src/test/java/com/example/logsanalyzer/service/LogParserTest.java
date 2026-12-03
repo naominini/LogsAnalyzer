@@ -15,7 +15,7 @@ class LogParserTest {
 
     private final Clock ceasFix =
             Clock.fixed(Instant.parse("2026-01-01T10:00:00Z"), ZoneOffset.UTC);
-    private final LogParser parser = new LogParser(ceasFix);
+    private final SpringLogParser parser = new SpringLogParser(ceasFix);
 
     @Test
     void parseazaLiniaSpringBoot() {
