@@ -3,13 +3,19 @@ package com.example.logsanalyzer.service;
 import com.example.logsanalyzer.entity.LogLevel;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class LogParserTest {
 
-    private final LogParser parser = new LogParser();
+    private final Clock ceasFix =
+            Clock.fixed(Instant.parse("2026-01-01T10:00:00Z"), ZoneOffset.UTC);
+    private final LogParser parser = new LogParser(ceasFix);
 
     @Test
     void parseazaLiniaSpringBoot() {
@@ -36,5 +42,13 @@ class LogParserTest {
     @Test
     void liniaFaraDataNuEsteIntrareNoua() {
         assertTrue(parser.parseaza("    at com.example.Main.run(Main.java:42)").isEmpty());
+    }
+
+    @Test
+    void dataInvalidaFolosesteCeasul() {
+        Optional<ParsedLine> rezultat = parser.parseaza("2026-13-45 10:00:00 INFO Data imposibila");
+
+        assertTrue(rezultat.isPresent());
+        assertEquals(LocalDateTime.of(2026, 1, 1, 10, 0, 0), rezultat.get().timestamp());
     }
 }

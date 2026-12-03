@@ -8,6 +8,7 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.time.Clock;
 
 @Component
 public class LogParser {
@@ -16,6 +17,12 @@ public class LogParser {
     private static final Pattern LINIE = Pattern.compile(
             "^(\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}(?:[.,]\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?)"
                     + "\\s+(TRACE|DEBUG|INFO|WARN|WARNING|ERROR|FATAL)\\b\\s*(.*)$");
+
+    private final Clock clock;
+
+    public LogParser(Clock clock) {
+        this.clock = clock;
+    }
 
     public Optional<ParsedLine> parseaza(String linie) {
         Matcher m = LINIE.matcher(linie);
@@ -36,7 +43,7 @@ public class LogParser {
             }
             return LocalDateTime.parse(t);
         } catch (Exception e) {
-            return LocalDateTime.now();
+            return LocalDateTime.now(clock);
         }
     }
 

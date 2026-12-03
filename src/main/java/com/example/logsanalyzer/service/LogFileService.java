@@ -21,23 +21,25 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.beans.factory.annotation.Value;
 
 @Service
 @Transactional(readOnly = true)
 public class LogFileService {
 
-    private static final int DIMENSIUNE_LOT = 1000;
-
     private final LogFileRepository fisiere;
     private final LogEntryRepository intrari;
     private final LogParser parser;
+    private final int dimensiuneLot;
 
     public LogFileService(LogFileRepository fisiere,
                           LogEntryRepository intrari,
-                          LogParser parser) {
+                          LogParser parser,
+                          @Value("${app.upload.dimensiune-lot:1000}") int dimensiuneLot) {
         this.fisiere = fisiere;
         this.intrari = intrari;
         this.parser = parser;
+        this.dimensiuneLot = dimensiuneLot;
     }
 
     @Transactional
@@ -68,7 +70,7 @@ public class LogFileService {
                     lot.add(ultima);
                 }
 
-                if (lot.size() >= DIMENSIUNE_LOT) {
+                if (lot.size() >= dimensiuneLot) {
                     intrari.saveAll(lot);
                     lot.clear();
                     ultima = null;
