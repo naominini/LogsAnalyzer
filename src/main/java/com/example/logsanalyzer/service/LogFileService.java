@@ -1,16 +1,18 @@
 package com.example.logsanalyzer.service;
 
+import com.example.logsanalyzer.dto.LevelStat;
 import com.example.logsanalyzer.entity.LogEntry;
 import com.example.logsanalyzer.entity.LogFile;
 import com.example.logsanalyzer.entity.LogLevel;
 import com.example.logsanalyzer.exception.ResursaNegasitaException;
 import com.example.logsanalyzer.repository.LogEntryRepository;
 import com.example.logsanalyzer.repository.LogFileRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import com.example.logsanalyzer.dto.LevelStat;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -21,7 +23,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Value;
 
 @Service
 @Transactional(readOnly = true)
@@ -29,21 +30,40 @@ public class LogFileService {
 
     private final LogFileRepository fisiere;
     private final LogEntryRepository intrari;
-    private final SpringLogParser parser;
+    private final LogParser parser;
+    private final LogParser apacheParser;
     private final int dimensiuneLot;
 
     public LogFileService(LogFileRepository fisiere,
                           LogEntryRepository intrari,
-                          SpringLogParser parser,
+                          LogParser parser,
+                          @Qualifier("apache") LogParser apacheParser,
                           @Value("${app.upload.dimensiune-lot:1000}") int dimensiuneLot) {
         this.fisiere = fisiere;
         this.intrari = intrari;
         this.parser = parser;
+        this.apacheParser = apacheParser;
         this.dimensiuneLot = dimensiuneLot;
     }
 
     @Transactional
     public LogFile proceseaza(String numeFisier, InputStream continut) throws IOException {
+        return proceseaza(numeFisier, continut, "spring");
+    }
+
+    @Transactional
+    public LogFile proceseaza(String numeFisier, InputStream continut, String format) throws IOException {
+
+        LogParser parserSelectat;
+
+        if ("apache".equalsIgnoreCase(format)) {
+            parserSelectat = apacheParser;
+        } else if ("spring".equalsIgnoreCase(format)) {
+            parserSelectat = parser;
+        } else {
+            throw new IllegalArgumentException("Format de log necunoscut: " + format);
+        }
+
         LogFile fisier = fisiere.save(new LogFile(numeFisier));
 
         List<LogEntry> lot = new ArrayList<>();
@@ -51,21 +71,25 @@ public class LogFileService {
 
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(continut, StandardCharsets.UTF_8))) {
+
             String linie;
+
             while ((linie = reader.readLine()) != null) {
                 if (linie.isBlank()) {
                     continue;
                 }
-                Optional<ParsedLine> parsata = parser.parseaza(linie);
+
+                Optional<ParsedLine> parsata = parserSelectat.parseaza(linie);
+
                 if (parsata.isPresent()) {
                     ParsedLine p = parsata.get();
                     ultima = new LogEntry(p.timestamp(), p.level(), p.message(), fisier);
                     lot.add(ultima);
+
                 } else if (ultima != null) {
-                    // stack trace: se lipeste de intrarea precedenta
                     ultima.setMessage(ultima.getMessage() + "\n" + linie);
+
                 } else {
-                    // linie fara data la inceputul fisierului
                     ultima = new LogEntry(LocalDateTime.now(), LogLevel.OTHER, linie, fisier);
                     lot.add(ultima);
                 }
@@ -77,12 +101,13 @@ public class LogFileService {
                 }
             }
         }
+
         if (!lot.isEmpty()) {
             intrari.saveAll(lot);
         }
+
         return fisier;
     }
-
     public List<LogFile> toateFisierele() {
         return fisiere.findAllByOrderByUploadDateDesc();
     }
@@ -93,14 +118,17 @@ public class LogFileService {
 
     public Page<LogEntry> intrari(Long fisierId, LogLevel nivel, Pageable pageable) {
         verificaFisier(fisierId);
+
         if (nivel != null) {
             return intrari.findByLogFileIdAndLevel(fisierId, nivel, pageable);
         }
+
         return intrari.findByLogFileId(fisierId, pageable);
     }
 
     public List<LevelStat> statistici(Long fisierId) {
         verificaFisier(fisierId);
+
         return intrari.countByLevel(fisierId).stream()
                 .map(c -> new LevelStat(c.getLevel(), c.getTotal()))
                 .toList();
