@@ -1,16 +1,20 @@
+
 package com.example.logsanalyzer.service;
 
 import com.example.logsanalyzer.dto.LevelStat;
 import com.example.logsanalyzer.entity.LogEntry;
 import com.example.logsanalyzer.entity.LogFile;
 import com.example.logsanalyzer.entity.LogLevel;
+import com.example.logsanalyzer.entity.User;
 import com.example.logsanalyzer.exception.ResursaNegasitaException;
 import com.example.logsanalyzer.repository.LogEntryRepository;
 import com.example.logsanalyzer.repository.LogFileRepository;
+import com.example.logsanalyzer.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,14 +37,17 @@ public class LogFileService {
     private final LogParser parser;
     private final LogParser apacheParser;
     private final int dimensiuneLot;
+    private final UserRepository utilizatori;
 
     public LogFileService(LogFileRepository fisiere,
                           LogEntryRepository intrari,
+                          UserRepository utilizatori,
                           LogParser parser,
                           @Qualifier("apache") LogParser apacheParser,
                           @Value("${app.upload.dimensiune-lot:1000}") int dimensiuneLot) {
         this.fisiere = fisiere;
         this.intrari = intrari;
+        this.utilizatori = utilizatori;
         this.parser = parser;
         this.apacheParser = apacheParser;
         this.dimensiuneLot = dimensiuneLot;
@@ -64,7 +71,9 @@ public class LogFileService {
             throw new IllegalArgumentException("Format de log necunoscut: " + format);
         }
 
-        LogFile fisier = fisiere.save(new LogFile(numeFisier));
+        LogFile fisier = new LogFile(numeFisier);
+        fisier.setUser(utilizatorCurent());
+        fisier = fisiere.save(fisier);
 
         List<LogEntry> lot = new ArrayList<>();
         LogEntry ultima = null;
@@ -108,11 +117,15 @@ public class LogFileService {
 
         return fisier;
     }
+
     public List<LogFile> toateFisierele() {
-        return fisiere.findAllByOrderByUploadDateDesc();
+        return fisiere.findAllByUserIdOrderByUploadDateDesc(
+                utilizatorCurent().getId()
+        );
     }
 
     public long numarIntrari(Long fisierId) {
+        verificaFisier(fisierId);
         return intrari.countByLogFileId(fisierId);
     }
 
@@ -135,8 +148,21 @@ public class LogFileService {
     }
 
     private void verificaFisier(Long fisierId) {
-        if (!fisiere.existsById(fisierId)) {
-            throw new ResursaNegasitaException("Fișierul " + fisierId + " nu există");
+        if (!fisiere.existsByIdAndUserId(fisierId, utilizatorCurent().getId())) {
+            throw new ResursaNegasitaException(
+                    "Fișierul " + fisierId + " nu există"
+            );
         }
+    }
+
+    private User utilizatorCurent() {
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        return utilizatori.findByEmail(email)
+                .orElseThrow(() -> new ResursaNegasitaException(
+                        "Utilizatorul nu există"
+                ));
     }
 }
