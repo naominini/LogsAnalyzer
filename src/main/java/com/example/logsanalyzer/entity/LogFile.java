@@ -1,3 +1,4 @@
+
 package com.example.logsanalyzer.entity;
 
 import jakarta.persistence.*;
@@ -18,6 +19,10 @@ public class LogFile {
 
     @Column(nullable = false)
     private LocalDateTime uploadDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @OneToMany(mappedBy = "logFile", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LogEntry> entries = new ArrayList<>();
@@ -48,6 +53,14 @@ public class LogFile {
 
     public void setUploadDate(LocalDateTime uploadDate) {
         this.uploadDate = uploadDate;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public List<LogEntry> getEntries() {

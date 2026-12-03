@@ -5,3 +5,12 @@ Content-Type: application/json
   "email": "naomi.test@example.com",
   "password": "parola123"
 }
+###
+
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "naomi.test@example.com",
+  "password": "parola123"
+}

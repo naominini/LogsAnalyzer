@@ -8,4 +8,8 @@ import java.util.List;
 public interface LogFileRepository extends JpaRepository<LogFile, Long> {
 
     List<LogFile> findAllByOrderByUploadDateDesc();
+
+    List<LogFile> findAllByUserIdOrderByUploadDateDesc(Long userId);
+
+    boolean existsByIdAndUserId(Long id, Long userId);
 }
