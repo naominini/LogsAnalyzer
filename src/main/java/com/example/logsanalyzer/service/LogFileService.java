@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.logsanalyzer.dto.UserStatisticsDto;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -145,6 +146,23 @@ public class LogFileService {
         return intrari.countByLevel(fisierId).stream()
                 .map(c -> new LevelStat(c.getLevel(), c.getTotal()))
                 .toList();
+    }
+
+    public UserStatisticsDto statisticiUtilizator() {
+        Long userId = utilizatorCurent().getId();
+
+        long numarFisiere = fisiere.countByUserId(userId);
+        long numarIntrari = intrari.countByUserId(userId);
+
+        List<LevelStat> distributie = intrari.countByLevelForUser(userId).stream()
+                .map(c -> new LevelStat(c.getLevel(), c.getTotal()))
+                .toList();
+
+        return new UserStatisticsDto(
+                numarFisiere,
+                numarIntrari,
+                distributie
+        );
     }
 
     private void verificaFisier(Long fisierId) {

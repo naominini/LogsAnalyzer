@@ -1,13 +1,14 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { listaFisiere } from './api/logApi'
+import { listaFisiere, statisticiUtilizator } from './api/logApi'
 import { autentifica, inregistreaza } from './api/authApi'
 import UploadForm from './components/UploadForm.vue'
 import FileList from './components/FileList.vue'
 import AdminPanel from './components/AdminPanel.vue'
 
 const fisiere = ref([])
+const statistici = ref(null)
 const token = ref(localStorage.getItem('token'))
 const email = ref(localStorage.getItem('email') || '')
 const rol = ref(localStorage.getItem('role') || '')
@@ -21,6 +22,18 @@ const seIncarca = ref(false)
 
 async function incarcaLista() {
   fisiere.value = await listaFisiere()
+
+  if (rol.value === 'USER') {
+    await incarcaStatistici()
+  }
+}
+
+async function incarcaStatistici() {
+  try {
+    statistici.value = await statisticiUtilizator()
+  } catch (error) {
+    console.error('Nu s-au putut încărca statisticile:', error)
+  }
 }
 
 async function login() {
@@ -151,6 +164,32 @@ onMounted(async () => {
       <button @click="delogheaza">Logout</button>
 
       <UploadForm @incarcat="incarcaLista" />
+      <section v-if="rol === 'USER' && statistici" style="margin: 24px 0">
+        <h2>Dashboard</h2>
+
+        <div style="display: flex; gap: 20px; margin-bottom: 24px">
+          <div style="border: 1px solid #ccc; padding: 16px; flex: 1">
+            <h3>Fișiere încărcate</h3>
+            <p style="font-size: 24px">{{ statistici.fisiere }}</p>
+          </div>
+
+          <div style="border: 1px solid #ccc; padding: 16px; flex: 1">
+            <h3>Total intrări</h3>
+            <p style="font-size: 24px">{{ statistici.intrari }}</p>
+          </div>
+        </div>
+
+        <h3>Distribuția nivelurilor de log</h3>
+
+        <p v-if="statistici.distributie.length === 0">
+          Nu există încă intrări în fișierele încărcate.
+        </p>
+
+        <div v-for="stat in statistici.distributie" :key="stat.level"
+             style="margin-bottom: 8px">
+          <strong>{{ stat.level }}:</strong> {{ stat.total }}
+        </div>
+      </section>
       <FileList :fisiere="fisiere" />
       <AdminPanel v-if="rol === 'ADMIN'" />
     </div>

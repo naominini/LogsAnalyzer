@@ -25,3 +25,11 @@ export function incarcaFisier(fisier) {
 
     return api.post('/logs/upload', formular).then(r => r.data)
 }
+
+export function statisticiUtilizator() {
+    return api.get('/logs/statistics').then(r => r.data)
+}
+
+export function statisticiFisier(id) {
+    return api.get(`/logs/${id}/stats`).then(r => r.data)
+}

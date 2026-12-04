@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import com.example.logsanalyzer.dto.UserStatisticsDto;
 
 import java.io.IOException;
 import java.util.List;
@@ -51,5 +52,10 @@ public class LogController {
     @GetMapping("/{id}/stats")
     public List<LevelStat> statistici(@PathVariable Long id) {
         return service.statistici(id);
+    }
+
+    @GetMapping("/statistics")
+    public UserStatisticsDto statisticiUtilizator() {
+        return service.statisticiUtilizator();
     }
 }

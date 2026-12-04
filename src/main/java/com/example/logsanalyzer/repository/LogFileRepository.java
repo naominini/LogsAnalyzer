@@ -11,5 +11,7 @@ public interface LogFileRepository extends JpaRepository<LogFile, Long> {
 
     List<LogFile> findAllByUserIdOrderByUploadDateDesc(Long userId);
 
+    long countByUserId(Long userId);
+
     boolean existsByIdAndUserId(Long id, Long userId);
 }
