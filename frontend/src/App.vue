@@ -19,6 +19,7 @@ const esteInregistrare = ref(false)
 const eroare = ref('')
 const mesaj = ref('')
 const seIncarca = ref(false)
+const paginaCurenta = ref('acasa')
 
 async function incarcaLista() {
   fisiere.value = await listaFisiere()
@@ -111,8 +112,24 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main style="max-width: 800px; margin: 0 auto; padding: 24px">
-    <h1>Logs Analyzer</h1>
+  <main style="max-width: 1000px; margin: 0 auto; padding: 24px">
+    <header class="header">
+      <div class="header-left">
+        <h1>Logs Analyzer</h1>
+
+        <nav class="navigation">
+          <button @click="paginaCurenta = 'acasa'">Acasă</button>
+          <button @click="paginaCurenta = 'fisiere'">Toate fișierele</button>
+        </nav>
+      </div>
+
+      <div v-if="token" class="user-info">
+    <span>
+      Autentificat ca: <strong>{{ email }}</strong> ({{ rol }})
+    </span>
+        <button @click="delogheaza">Logout</button>
+      </div>
+    </header>
 
     <div v-if="!token">
       <h2>{{ esteInregistrare ? 'Register' : 'Login' }}</h2>
@@ -156,15 +173,8 @@ onMounted(async () => {
     </div>
 
     <div v-else>
-      <p>
-        Autentificat ca: <strong>{{ email }}</strong>
-        ({{ rol }})
-      </p>
-
-      <button @click="delogheaza">Logout</button>
-
-      <UploadForm @incarcat="incarcaLista" />
-      <section v-if="rol === 'USER' && statistici" style="margin: 24px 0">
+      <UploadForm v-if="paginaCurenta === 'fisiere'" @incarcat="incarcaLista" />
+      <section v-if="paginaCurenta === 'acasa' && rol === 'USER' && statistici" style="margin: 24px 0">
         <h2>Dashboard</h2>
 
         <div style="display: flex; gap: 20px; margin-bottom: 24px">
@@ -190,7 +200,18 @@ onMounted(async () => {
           <strong>{{ stat.level }}:</strong> {{ stat.total }}
         </div>
       </section>
-      <FileList :fisiere="fisiere" />
+      <FileList
+          v-if="paginaCurenta === 'acasa'"
+          :fisiere="fisiere"
+          :limita="5"
+          titlu="Ultimele 5 fișiere"
+      />
+
+      <FileList
+          v-else
+          :fisiere="fisiere"
+          titlu="Toate fișierele"
+      />
       <AdminPanel v-if="rol === 'ADMIN'" />
     </div>
   </main>
