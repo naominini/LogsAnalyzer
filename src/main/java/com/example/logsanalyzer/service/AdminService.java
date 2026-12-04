@@ -9,6 +9,9 @@ import com.example.logsanalyzer.repository.LogFileRepository;
 import com.example.logsanalyzer.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.logsanalyzer.repository.LogEntryRepository;
+import java.util.Map;
+import java.util.HashMap;
 
 import java.util.List;
 
@@ -18,10 +21,14 @@ public class AdminService {
 
     private final UserRepository utilizatori;
     private final LogFileRepository logFileRepository;
+    private final LogEntryRepository logEntryRepository;
 
-    public AdminService(UserRepository utilizatori, LogFileRepository logFileRepository) {
+    public AdminService(UserRepository utilizatori,
+                        LogFileRepository logFileRepository,
+                        LogEntryRepository logEntryRepository) {
         this.utilizatori = utilizatori;
         this.logFileRepository = logFileRepository;
+        this.logEntryRepository = logEntryRepository;
     }
 
     public List<UserDto> totiUtilizatorii() {
@@ -66,5 +73,15 @@ public class AdminService {
         logFileRepository.deleteAll(fisiere);
 
         utilizatori.delete(user);
+    }
+
+    public Map<String, Long> statisticiGenerale() {
+        Map<String, Long> statistici = new HashMap<>();
+
+        statistici.put("utilizatori", utilizatori.count());
+        statistici.put("fisiere", logFileRepository.count());
+        statistici.put("intrari", logEntryRepository.count());
+
+        return statistici;
     }
 }
