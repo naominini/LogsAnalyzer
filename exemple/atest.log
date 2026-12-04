@@ -1,0 +1,8 @@
+2026-11-15 10:00:01 INFO Aplicatia a pornit
+2026-11-15 10:00:05 WARN Memoria folosita: 85%
+2026-11-15 10:00:09 ERROR Conexiunea la baza de date a esuat
+java.sql.SQLException: Connection refused
+    at com.example.Db.connect(Db.java:42)
+    at com.example.Main.run(Main.java:10)
+2026-11-15 10:00:15 INFO Reconectare reusita
+2026-11-15 10:01:00 DEBUG Cerere procesata in 12 ms
