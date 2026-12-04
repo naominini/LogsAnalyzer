@@ -25,4 +25,19 @@ public interface LogEntryRepository extends JpaRepository<LogEntry, Long> {
             group by e.level
             """)
     List<LevelCount> countByLevel(@Param("fileId") Long fileId);
+
+    @Query("""
+        select count(e)
+        from LogEntry e
+        where e.logFile.user.id = :userId
+        """)
+    long countByUserId(@Param("userId") Long userId);
+
+    @Query("""
+        select e.level as level, count(e) as total
+        from LogEntry e
+        where e.logFile.user.id = :userId
+        group by e.level
+        """)
+    List<LevelCount> countByLevelForUser(@Param("userId") Long userId);
 }
