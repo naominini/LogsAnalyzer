@@ -31,6 +31,7 @@ public class AdminService {
                 .toList();
     }
 
+    @Transactional
     public UserDto schimbaStatusUtilizator(Long id) {
         User user = utilizatori.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(
@@ -42,6 +43,7 @@ public class AdminService {
         return UserDto.din(utilizatori.save(user));
     }
 
+    @Transactional
     public UserDto schimbaRolUtilizator(Long id, String rol) {
         User user = utilizatori.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(

@@ -1,10 +1,20 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import { listaUtilizatori } from '../api/adminApi'
+import { ref, onMounted, computed } from 'vue'
+import {
+  listaUtilizatori,
+  schimbaStatus,
+  schimbaRol,
+  stergeUtilizator
+} from '../api/adminApi'
 
 const utilizatori = ref([])
 const eroare = ref('')
 const seIncarca = ref(false)
+const emailCurent = localStorage.getItem('email')
+
+const utilizatoriAfisati = computed(() =>
+    utilizatori.value.filter(u => u.email !== emailCurent)
+)
 
 async function incarcaUtilizatori() {
   seIncarca.value = true
@@ -18,6 +28,24 @@ async function incarcaUtilizatori() {
     seIncarca.value = false
   }
 }
+async function modificaStatus(id) {
+  await schimbaStatus(id)
+  await incarcaUtilizatori()
+}
+
+async function modificaRol(id, rol) {
+  await schimbaRol(id, rol)
+  await incarcaUtilizatori()
+}
+
+async function sterge(id) {
+  if (!confirm('Sigur vrei sa stergi acest utilizator si toate datele sale?')) {
+    return
+  }
+
+  await stergeUtilizator(id)
+  await incarcaUtilizatori()
+}
 
 onMounted(incarcaUtilizatori)
 </script>
@@ -28,7 +56,7 @@ onMounted(incarcaUtilizatori)
 
     <p v-if="seIncarca">Se încarcă utilizatorii...</p>
     <p v-else-if="eroare">{{ eroare }}</p>
-    <p v-else-if="utilizatori.length === 0">Nu există utilizatori.</p>
+    <p v-else-if="utilizatoriAfisati.length === 0">Nu există utilizatori.</p>
 
     <table v-else>
       <thead>
@@ -37,15 +65,32 @@ onMounted(incarcaUtilizatori)
         <th>Email</th>
         <th>Rol</th>
         <th>Status</th>
+        <th>Actiuni</th>
       </tr>
       </thead>
 
       <tbody>
-      <tr v-for="u in utilizatori" :key="u.id">
+      <tr v-for="u in utilizatoriAfisati" :key="u.id">
         <td>{{ u.id }}</td>
         <td>{{ u.email }}</td>
         <td>{{ u.role }}</td>
         <td>{{ u.enabled ? 'Activ' : 'Dezactivat' }}</td>
+        <td>
+          <button @click="modificaStatus(u.id)">
+            {{ u.enabled ? 'Dezactivează' : 'Activează' }}
+          </button>
+
+          <button @click="modificaRol(u.id, u.role === 'USER' ? 'ADMIN' : 'USER')">
+            Schimbă în {{ u.role === 'USER' ? 'ADMIN' : 'USER' }}
+          </button>
+
+          <button
+              v-if="u.email !== emailCurent"
+              @click="sterge(u.id)"
+          >
+            Șterge
+          </button>
+        </td>
       </tr>
       </tbody>
     </table>
