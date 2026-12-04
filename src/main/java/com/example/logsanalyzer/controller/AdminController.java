@@ -5,6 +5,7 @@ import com.example.logsanalyzer.dto.UserDto;
 import com.example.logsanalyzer.service.AdminService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import java.util.Map;
 
 import java.util.List;
 
@@ -40,5 +41,10 @@ public class AdminController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void stergeUtilizator(@PathVariable Long id) {
         service.stergeUtilizator(id);
+    }
+
+    @GetMapping("/statistics")
+    public Map<String, Long> statisticiGenerale() {
+        return service.statisticiGenerale();
     }
 }

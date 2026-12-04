@@ -33,3 +33,7 @@ export function schimbaRol(id, rol) {
 export function stergeUtilizator(id) {
     return api.delete(`/admin/users/${id}`)
 }
+
+export function statisticiGenerale() {
+    return api.get('/admin/statistics').then(r => r.data)
+}
