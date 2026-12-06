@@ -1,0 +1,5 @@
+2026-11-15 08:15:10.123 INFO [main] com.example.app.Application - Aplicatia a pornit.
+2026-11-15 08:16:22.450 DEBUG [http-nio-8080-exec-1] com.example.app.UserService - Se cauta utilizatorul cu id 1.
+2026-11-15 08:17:05.001 INFO [http-nio-8080-exec-2] com.example.app.AuthService - Autentificare reusita.
+2026-11-15 08:19:44.890 WARN [http-nio-8080-exec-3] com.example.app.FileService - Fisierul incarcat are dimensiune mare.
+2026-11-15 08:21:30.210 ERROR [http-nio-8080-exec-4] com.example.app.FileService - Nu s-a putut procesa fisierul.

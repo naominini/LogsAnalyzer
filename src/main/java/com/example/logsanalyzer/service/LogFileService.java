@@ -18,6 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.example.logsanalyzer.dto.UserStatisticsDto;
+import com.example.logsanalyzer.dto.DailyStat;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -163,6 +164,14 @@ public class LogFileService {
                 numarIntrari,
                 distributie
         );
+    }
+
+    public List<DailyStat> statisticiZilnice() {
+        Long userId = utilizatorCurent().getId();
+
+        return intrari.countByDayForUser(userId).stream()
+                .map(c -> new DailyStat(c.getData(), c.getTotal()))
+                .toList();
     }
 
     private void verificaFisier(Long fisierId) {

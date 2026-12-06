@@ -78,7 +78,7 @@ public class AdminService {
     public Map<String, Long> statisticiGenerale() {
         Map<String, Long> statistici = new HashMap<>();
 
-        statistici.put("utilizatori", utilizatori.count());
+        statistici.put("utilizatori", utilizatori.countByRole(UserRole.USER));
         statistici.put("fisiere", logFileRepository.count());
         statistici.put("intrari", logEntryRepository.count());
 
