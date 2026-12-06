@@ -1,0 +1,5 @@
+2026-11-20 11:15:01.111 INFO 34567 --- [main] com.example.app.Application : Serviciul a pornit
+2026-11-20 11:16:12.222 ERROR 34567 --- [http-nio-8080-exec-1] com.example.app.UploadService : Încărcarea fișierului a eșuat
+2026-11-20 11:17:23.333 WARN 34567 --- [http-nio-8080-exec-2] com.example.app.ValidationService : Date incomplete primite
+2026-11-20 11:18:34.444 ERROR 34567 --- [http-nio-8080-exec-3] com.example.app.ParserService : Format de log invalid
+2026-11-20 11:19:45.555 ERROR 34567 --- [http-nio-8080-exec-4] com.example.app.ReportService : Generarea raportului a eșuat

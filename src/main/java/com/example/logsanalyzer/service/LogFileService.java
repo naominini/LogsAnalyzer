@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.example.logsanalyzer.dto.UserStatisticsDto;
 import com.example.logsanalyzer.dto.DailyStat;
+import com.example.logsanalyzer.dto.FileErrorStat;
+import com.example.logsanalyzer.dto.DailyLevelStat;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -171,6 +173,29 @@ public class LogFileService {
 
         return intrari.countByDayForUser(userId).stream()
                 .map(c -> new DailyStat(c.getData(), c.getTotal()))
+                .toList();
+    }
+
+    public List<DailyLevelStat> statisticiZilnicePeNivel() {
+        Long userId = utilizatorCurent().getId();
+
+        List<LogLevel> niveluri = List.of(LogLevel.ERROR, LogLevel.WARN);
+
+        return intrari.countByDayAndLevelForUser(userId, niveluri).stream()
+                .map(c -> new DailyLevelStat(
+                        c.getData(),
+                        c.getLevel().name(),
+                        c.getTotal()
+                ))
+                .toList();
+    }
+
+    public List<FileErrorStat> statisticiEroriPeFisiere() {
+        Long userId = utilizatorCurent().getId();
+
+        return intrari.countErrorsByFileForUser(userId, LogLevel.ERROR)
+                .stream()
+                .map(c -> new FileErrorStat(c.getFileName(), c.getTotal()))
                 .toList();
     }
 

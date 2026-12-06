@@ -1,0 +1,5 @@
+2026-11-18 09:10:12.123 INFO 12345 --- [main] com.example.app.Application : Aplicația a pornit
+2026-11-18 09:11:20.456 ERROR 12345 --- [http-nio-8080-exec-1] com.example.app.UserService : Nu s-a putut încărca utilizatorul cu ID 12
+2026-11-18 09:12:35.789 WARN 12345 --- [http-nio-8080-exec-2] com.example.app.FileService : Fișierul are dimensiunea apropiată de limită
+2026-11-18 09:13:41.012 ERROR 12345 --- [http-nio-8080-exec-3] com.example.app.LogService : Eroare la procesarea fișierului
+2026-11-18 09:14:55.321 INFO 12345 --- [main] com.example.app.Application : Procesarea s-a încheiat

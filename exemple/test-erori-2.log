@@ -1,0 +1,5 @@
+2026-11-19 10:05:10.100 INFO 23456 --- [main] com.example.app.Application : Sesiune nouă
+2026-11-19 10:06:22.200 ERROR 23456 --- [http-nio-8080-exec-1] com.example.app.AuthService : Autentificare eșuată
+2026-11-19 10:07:33.300 ERROR 23456 --- [http-nio-8080-exec-2] com.example.app.DatabaseService : Conexiunea la baza de date a fost întreruptă
+2026-11-19 10:08:44.400 WARN 23456 --- [http-nio-8080-exec-3] com.example.app.CacheService : Cache-ul nu este disponibil
+2026-11-19 10:09:55.500 INFO 23456 --- [main] com.example.app.Application : Sesiune închisă

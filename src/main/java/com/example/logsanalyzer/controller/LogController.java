@@ -16,6 +16,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import com.example.logsanalyzer.dto.UserStatisticsDto;
 import com.example.logsanalyzer.dto.DailyStat;
+import com.example.logsanalyzer.dto.FileErrorStat;
+import com.example.logsanalyzer.dto.DailyLevelStat;
 
 import java.io.IOException;
 import java.util.List;
@@ -63,5 +65,15 @@ public class LogController {
     @GetMapping("/statistics/daily")
     public List<DailyStat> statisticiZilnice() {
         return service.statisticiZilnice();
+    }
+
+    @GetMapping("/statistics/daily-by-level")
+    public List<DailyLevelStat> statisticiZilnicePeNivel() {
+        return service.statisticiZilnicePeNivel();
+    }
+
+    @GetMapping("/statistics/errors-by-file")
+    public List<FileErrorStat> statisticiEroriPeFisiere() {
+        return service.statisticiEroriPeFisiere();
     }
 }

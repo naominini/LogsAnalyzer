@@ -37,3 +37,11 @@ export function statisticiFisier(id) {
 export function statisticiZilnice() {
     return api.get('/logs/statistics/daily').then(r => r.data)
 }
+
+export function statisticiEroriPeFisiere() {
+    return api.get('/logs/statistics/errors-by-file').then(r => r.data)
+}
+
+export function statisticiZilnicePeNivel() {
+    return api.get('/logs/statistics/daily-by-level').then(r => r.data)
+}
