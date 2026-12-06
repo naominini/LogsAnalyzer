@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import java.time.LocalDate;
 
 import java.util.List;
 
@@ -40,4 +41,18 @@ public interface LogEntryRepository extends JpaRepository<LogEntry, Long> {
         group by e.level
         """)
     List<LevelCount> countByLevelForUser(@Param("userId") Long userId);
+
+    @Query("""
+        select cast(e.timestamp as LocalDate) as data, count(e) as total
+        from LogEntry e
+        where e.logFile.user.id = :userId
+        group by cast(e.timestamp as LocalDate)
+        order by cast(e.timestamp as LocalDate)
+        """)
+    List<DailyCount> countByDayForUser(@Param("userId") Long userId);
+
+    interface DailyCount {
+        LocalDate getData();
+        Long getTotal();
+    }
 }

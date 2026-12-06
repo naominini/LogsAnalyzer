@@ -76,7 +76,7 @@ function inchideStatistici() {
 </script>
 
 <template>
-  <div class="card">
+  <div class="card" :class="{ 'full-list-card': limita === null }">
     <h2>{{ titlu }}</h2>
 
     <div v-if="limita === null" class="filtre">
@@ -100,29 +100,31 @@ function inchideStatistici() {
       {{ cautare ? 'Nu există fișiere care corespund căutării.' : 'Niciun fișier încă.' }}
     </p>
 
-    <table v-else>
-      <thead>
-      <tr>
-        <th>Nr.</th>
-        <th>Nume</th>
-        <th>Data încărcării</th>
-        <th>Statistici</th>
-      </tr>
-      </thead>
+    <div v-else class="table-container">
+      <table>
+        <thead>
+        <tr>
+          <th>Nr.</th>
+          <th>Nume</th>
+          <th>Data încărcării</th>
+          <th>Statistici</th>
+        </tr>
+        </thead>
 
-      <tbody>
-      <tr v-for="(f, index) in fisiereAfisate" :key="f.id">
-        <td>{{ f.id }}</td>
-        <td>{{ f.fileName }}</td>
-        <td>{{ new Date(f.uploadDate).toLocaleString('ro-RO') }}</td>
-        <td>
-          <button @click="afiseazaStatistici(f)">
-            Vezi statistici
-          </button>
-        </td>
-      </tr>
-      </tbody>
-    </table>
+        <tbody>
+        <tr v-for="(f, index) in fisiereAfisate" :key="f.id">
+          <td>{{ f.id }}</td>
+          <td>{{ f.fileName }}</td>
+          <td>{{ new Date(f.uploadDate).toLocaleString('ro-RO') }}</td>
+          <td>
+            <button @click="afiseazaStatistici(f)">
+              Vezi statistici
+            </button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <div v-if="fisierSelectat" class="modal-overlay" @click.self="inchideStatistici">
@@ -182,16 +184,58 @@ function inchideStatistici() {
   padding: 16px;
   border-radius: 8px;
 }
-
 table {
   width: 100%;
   border-collapse: collapse;
+  background-color: #ffffff;
+  color: #333333;
+}
+
+thead {
+  background-color: #eef1f6;
+}
+
+th {
+  background-color: #eef1f6;
+  color: #374151;
+  font-weight: 600;
 }
 
 th, td {
   text-align: left;
-  padding: 8px;
-  border-bottom: 1px solid #eee;
+  padding: 14px 16px;
+  border: 1px solid #e1e5eb;
+}
+
+tbody tr {
+  background-color: #ffffff;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f8f9fc;
+}
+
+tbody tr:hover {
+  background-color: #f0f4fb;
+}
+
+td:nth-child(1) {
+  color: #64748b;
+  font-weight: 600;
+}
+
+td:nth-child(2) {
+  color: #222222;
+  font-weight: 500;
+}
+
+td button {
+  background-color: #edf2ff;
+  color: #3659a5;
+  border: 1px solid #d5def5;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
 }
 
 .modal-overlay {
@@ -295,5 +339,39 @@ th, td {
 .filtre input {
   flex: 1;
   min-width: 0;
+}
+
+.full-list-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.full-list-card h2 {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.full-list-card .filtre {
+  flex-shrink: 0;
+}
+
+.table-container {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.table-container thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.table-container th {
+  background: #eef1f6;
 }
 </style>

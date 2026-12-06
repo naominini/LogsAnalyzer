@@ -1,0 +1,5 @@
+2026-11-17 10:00:00.000 INFO [main] com.example.app.Application - Aplicatia a pornit.
+2026-11-17 10:02:14.125 DEBUG [http-nio-8080-exec-1] com.example.app.DatabaseService - Se stabileste conexiunea la baza de date.
+2026-11-17 10:03:28.640 INFO [http-nio-8080-exec-2] com.example.app.DatabaseService - Conexiune stabilita.
+2026-11-17 10:05:37.410 ERROR [http-nio-8080-exec-3] com.example.app.ReportService - Generarea raportului a esuat.
+2026-11-17 10:08:49.830 INFO [http-nio-8080-exec-4] com.example.app.ReportService - Raport generat cu succes.

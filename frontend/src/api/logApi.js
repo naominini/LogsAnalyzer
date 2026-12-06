@@ -33,3 +33,7 @@ export function statisticiUtilizator() {
 export function statisticiFisier(id) {
     return api.get(`/logs/${id}/stats`).then(r => r.data)
 }
+
+export function statisticiZilnice() {
+    return api.get('/logs/statistics/daily').then(r => r.data)
+}

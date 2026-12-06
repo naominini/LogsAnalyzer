@@ -1,0 +1,5 @@
+2026-11-16 09:05:11.100 INFO [main] com.example.app.Application - Aplicatia a pornit.
+2026-11-16 09:07:42.320 INFO [http-nio-8080-exec-1] com.example.app.UserService - Utilizator nou inregistrat.
+2026-11-16 09:10:03.050 DEBUG [http-nio-8080-exec-2] com.example.app.LogService - Se incepe parsarea fisierului.
+2026-11-16 09:12:19.700 WARN [http-nio-8080-exec-3] com.example.app.LogService - O linie nu respecta formatul asteptat.
+2026-11-16 09:14:55.999 INFO [http-nio-8080-exec-4] com.example.app.LogService - Parsarea s-a incheiat.

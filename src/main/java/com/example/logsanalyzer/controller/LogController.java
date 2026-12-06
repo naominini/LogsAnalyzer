@@ -15,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import com.example.logsanalyzer.dto.UserStatisticsDto;
+import com.example.logsanalyzer.dto.DailyStat;
 
 import java.io.IOException;
 import java.util.List;
@@ -57,5 +58,10 @@ public class LogController {
     @GetMapping("/statistics")
     public UserStatisticsDto statisticiUtilizator() {
         return service.statisticiUtilizator();
+    }
+
+    @GetMapping("/statistics/daily")
+    public List<DailyStat> statisticiZilnice() {
+        return service.statisticiZilnice();
     }
 }
