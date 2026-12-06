@@ -8,6 +8,8 @@ import FileList from './components/FileList.vue'
 import AdminPanel from './components/AdminPanel.vue'
 import LogLevelChart from './components/LogLevelChart.vue'
 import DailyLogChart from './components/DailyLogChart.vue'
+import FileErrorsChart from './components/FileErrorsChart.vue'
+import DailyLevelChart from './components/DailyLevelChart.vue'
 
 const fisiere = ref([])
 const statistici = ref(null)
@@ -233,6 +235,14 @@ onMounted(async () => {
                 v-else
                 :statistici="statisticiZilniceDate"
             />
+          </div>
+          <div class="chart-card">
+            <h3>Top fișiere cu cele mai multe erori</h3>
+            <FileErrorsChart />
+          </div>
+          <div class="chart-card">
+            <h3>Evoluția erorilor și avertismentelor în timp</h3>
+            <DailyLevelChart />
           </div>
         </div>
         <br> </br>

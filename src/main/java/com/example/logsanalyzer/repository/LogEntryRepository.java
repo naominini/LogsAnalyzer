@@ -55,4 +55,43 @@ public interface LogEntryRepository extends JpaRepository<LogEntry, Long> {
         LocalDate getData();
         Long getTotal();
     }
+
+    @Query("""
+        select e.logFile.fileName as fileName, count(e) as total
+        from LogEntry e
+        where e.logFile.user.id = :userId
+        and e.level = :level
+        group by e.logFile.id, e.logFile.fileName
+        order by count(e) desc
+        """)
+    List<FileErrorCount> countErrorsByFileForUser(
+            @Param("userId") Long userId,
+            @Param("level") LogLevel level
+    );
+
+    interface FileErrorCount {
+        String getFileName();
+        Long getTotal();
+    }
+
+    @Query("""
+        select cast(e.timestamp as LocalDate) as data,
+               e.level as level,
+               count(e) as total
+        from LogEntry e
+        where e.logFile.user.id = :userId
+        and e.level in :levels
+        group by cast(e.timestamp as LocalDate), e.level
+        order by cast(e.timestamp as LocalDate)
+        """)
+    List<DailyLevelCount> countByDayAndLevelForUser(
+            @Param("userId") Long userId,
+            @Param("levels") List<LogLevel> levels
+    );
+
+    interface DailyLevelCount {
+        LocalDate getData();
+        LogLevel getLevel();
+        Long getTotal();
+    }
 }
