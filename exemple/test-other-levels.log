@@ -1,0 +1,8 @@
+2026-12-30 10:15:32.123 INFO  12345 --- [main] com.example.demo.Application : Aplicația a pornit cu succes.
+2026-12-30 10:15:33.456 DEBUG 12345 --- [main] com.example.demo.Database  : Se verifică conexiunea la baza de date.
+2026-12-30 10:15:34.789 WARN  12345 --- [main] com.example.demo.Config    : Configurația folosește o valoare implicită.
+2026-12-30 10:15:35.012 ERROR 12345 --- [main] com.example.demo.Service   : Nu s-a putut procesa cererea.
+2026-12-30 10:15:36.111 NOTICE 12345 --- [main] com.example.demo.Monitor   : A fost detectat un eveniment de monitorizare.
+2026-12-30 10:15:37.222 CUSTOM 12345 --- [main] com.example.demo.Plugin    : Pluginul a transmis un mesaj cu nivel CUSTOM.
+2026-12-30 10:15:38.333 VERBOSE 12345 --- [main] com.example.demo.Worker   : Workerul a raportat informații suplimentare.
+2026-12-30 10:15:39.444 INFO  12345 --- [main] com.example.demo.Application : Aplicația continuă să funcționeze.

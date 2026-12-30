@@ -45,3 +45,13 @@ export function statisticiEroriPeFisiere() {
 export function statisticiZilnicePeNivel() {
     return api.get('/logs/statistics/daily-by-level').then(r => r.data)
 }
+
+export function intrariFisier(id, level = null, page = 0, size = 20) {
+    return api.get(`/logs/${id}/entries`, {
+        params: {
+            level: level || undefined,
+            page,
+            size
+        }
+    }).then(r => r.data)
+}

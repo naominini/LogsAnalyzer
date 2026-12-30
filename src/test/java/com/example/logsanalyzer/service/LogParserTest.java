@@ -51,4 +51,25 @@ class LogParserTest {
         assertTrue(rezultat.isPresent());
         assertEquals(LocalDateTime.of(2026, 1, 1, 10, 0, 0), rezultat.get().timestamp());
     }
+
+    @Test
+    void pastreazaNivelulOriginalPentruNivelNecunoscut() {
+        Optional<ParsedLine> rezultat =
+                parser.parseaza("2026-11-15 10:23:45 NOTICE Mesaj de monitorizare");
+
+        assertTrue(rezultat.isPresent());
+        assertEquals(LogLevel.OTHER, rezultat.get().level());
+        assertEquals("NOTICE", rezultat.get().originalLevel());
+        assertEquals("Mesaj de monitorizare", rezultat.get().message());
+    }
+
+    @Test
+    void pastreazaNivelulOriginalPentruNivelCunoscut() {
+        Optional<ParsedLine> rezultat =
+                parser.parseaza("2026-11-15 10:23:45 ERROR Conexiunea a esuat");
+
+        assertTrue(rezultat.isPresent());
+        assertEquals(LogLevel.ERROR, rezultat.get().level());
+        assertEquals("ERROR", rezultat.get().originalLevel());
+    }
 }

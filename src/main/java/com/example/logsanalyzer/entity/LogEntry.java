@@ -18,6 +18,9 @@ public class LogEntry {
     @Column(nullable = false, length = 10)
     private LogLevel level;
 
+    @Column(length = 30)
+    private String originalLevel;
+
     @Column(columnDefinition = "TEXT")
     private String message;
 
@@ -29,9 +32,14 @@ public class LogEntry {
     }
 
     public LogEntry(LocalDateTime timestamp, LogLevel level, String message, LogFile logFile) {
+        this(timestamp, level, message, null, logFile);
+    }
+
+    public LogEntry(LocalDateTime timestamp, LogLevel level, String message, String originalLevel, LogFile logFile) {
         this.timestamp = timestamp;
         this.level = level;
         this.message = message;
+        this.originalLevel = originalLevel;
         this.logFile = logFile;
     }
 
@@ -69,5 +77,13 @@ public class LogEntry {
 
     public void setLogFile(LogFile logFile) {
         this.logFile = logFile;
+    }
+
+    public String getOriginalLevel() {
+        return originalLevel;
+    }
+
+    public void setOriginalLevel(String originalLevel) {
+        this.originalLevel = originalLevel;
     }
 }
