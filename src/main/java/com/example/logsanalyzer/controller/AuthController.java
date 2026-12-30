@@ -1,4 +1,3 @@
-
 package com.example.logsanalyzer.controller;
 
 import com.example.logsanalyzer.dto.LoginRequest;
@@ -7,6 +6,7 @@ import com.example.logsanalyzer.dto.RegisterRequest;
 import com.example.logsanalyzer.entity.User;
 import com.example.logsanalyzer.service.AuthService;
 import com.example.logsanalyzer.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,7 +24,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public String register(@RequestBody RegisterRequest request) {
+    public String register(@Valid @RequestBody RegisterRequest request) {
         User user = userService.inregistreaza(
                 request.email(),
                 request.password()
@@ -34,7 +34,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest request) {
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.autentifica(request);
     }
 }
