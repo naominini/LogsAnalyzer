@@ -86,6 +86,13 @@ public class LogController {
     public List<LogFileDto> lista() {
         return service.toateFisierele().stream().map(LogFileDto::din).toList();
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void sterge(@PathVariable Long id) {
+        service.stergeFisier(id);
+    }
+
     @GetMapping("/{id}/entries")
     public Page<LogEntryDto> intrari(@PathVariable Long id,
                                      @RequestParam(required = false) LogLevel level,

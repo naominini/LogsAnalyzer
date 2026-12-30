@@ -35,6 +35,10 @@ async function incarcaLista() {
   }
 }
 
+function actualizeazaDupaStergere(id) {
+  fisiere.value = fisiere.value.filter(f => f.id !== id)
+}
+
 async function incarcaStatistici() {
   try {
     statistici.value = await statisticiUtilizator()
@@ -252,12 +256,14 @@ onMounted(async () => {
           :fisiere="fisiere"
           :limita="5"
           titlu="Ultimele 5 fișiere"
+          @sters="actualizeazaDupaStergere"
       />
 
       <FileList
           v-else
           :fisiere="fisiere"
           titlu="Toate fișierele"
+          @sters="actualizeazaDupaStergere"
       />
       <AdminPanel v-if="rol === 'ADMIN' && paginaCurenta === 'acasa'" />
     </div>

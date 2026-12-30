@@ -15,6 +15,7 @@
     "vue": "^3.5.44"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@vitejs/plugin-vue": "^6.0.10",
     "vite": "^8.3.6"
   }

@@ -115,3 +115,7 @@ export function intrariFisier(id, level = null, page = 0, size = 20) {
         }
     }).then(r => r.data)
 }
+
+export function stergeFisier(id) {
+    return api.delete(`/logs/${id}`)
+}

@@ -1,7 +1,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { statisticiFisier, intrariFisier } from '../api/logApi'
+import { statisticiFisier, intrariFisier, stergeFisier } from '../api/logApi'
 
 const props = defineProps({
   fisiere: Array,
@@ -14,6 +14,7 @@ const props = defineProps({
     default: 'Fișiere încărcate'
   }
 })
+const emit = defineEmits(['sters'])
 
 const cautare = ref('')
 const sortare = ref('data-desc')
@@ -29,6 +30,10 @@ const pagina = ref(0)
 const totalPagini = ref(0)
 const seIncarcaIntrari = ref(false)
 const eroareIntrari = ref('')
+const seSterge = ref(false)
+const eroareStergere = ref('')
+const fisierDeSters = ref(null)
+const eroareModalStergere = ref('')
 
 const fisiereAfisate = computed(() => {
   let rezultat = [...props.fisiere]
@@ -59,6 +64,42 @@ const fisiereAfisate = computed(() => {
 
   return rezultat
 })
+
+function confirmaStergerea(fisier) {
+  fisierDeSters.value = fisier
+  eroareModalStergere.value = ''
+}
+
+function anuleazaStergerea() {
+  if (seSterge.value) return
+
+  fisierDeSters.value = null
+  eroareModalStergere.value = ''
+}
+
+async function sterge() {
+  if (!fisierDeSters.value) return
+
+  const fisier = fisierDeSters.value
+
+  seSterge.value = true
+  eroareModalStergere.value = ''
+
+  try {
+    await stergeFisier(fisier.id)
+
+    if (fisierSelectat.value?.id === fisier.id) {
+      inchideStatistici()
+    }
+
+    emit('sters', fisier.id)
+    fisierDeSters.value = null
+  } catch (error) {
+    eroareModalStergere.value = 'Fișierul nu a putut fi șters.'
+  } finally {
+    seSterge.value = false
+  }
+}
 
 async function afiseazaStatistici(fisier) {
   eroare.value = ''
@@ -131,6 +172,10 @@ function inchideStatistici() {
   <div class="card" :class="{ 'full-list-card': limita === null }">
     <h2>{{ titlu }}</h2>
 
+    <p v-if="eroareStergere" class="error">
+      {{ eroareStergere }}
+    </p>
+
     <div v-if="limita === null" class="filtre">
       <input
           v-model="cautare"
@@ -160,6 +205,7 @@ function inchideStatistici() {
           <th>Nume</th>
           <th>Data încărcării</th>
           <th>Statistici</th>
+          <th>Acțiuni</th>
         </tr>
         </thead>
 
@@ -171,6 +217,15 @@ function inchideStatistici() {
           <td>
             <button @click="afiseazaStatistici(f)">
               Vezi statistici
+            </button>
+          </td>
+          <td>
+            <button
+                class="delete-button"
+                :disabled="seSterge"
+                @click="confirmaStergerea(f)"
+            >
+              Șterge
             </button>
           </td>
         </tr>
@@ -291,6 +346,47 @@ function inchideStatistici() {
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+  <div
+      v-if="fisierDeSters"
+      class="modal-overlay"
+      @click.self="anuleazaStergerea"
+  >
+    <div class="modal delete-modal">
+      <h2>Ștergere fișier</h2>
+
+      <p>
+        Sigur dorești să ștergi fișierul
+        <strong>{{ fisierDeSters.fileName }}</strong>?
+      </p>
+
+      <p class="delete-warning">
+        Această acțiune este permanentă și toate intrările asociate
+        fișierului vor fi șterse.
+      </p>
+
+      <p v-if="eroareModalStergere" class="error">
+        {{ eroareModalStergere }}
+      </p>
+
+      <div class="delete-actions">
+        <button
+            class="cancel-button"
+            :disabled="seSterge"
+            @click="anuleazaStergerea"
+        >
+          Anulează
+        </button>
+
+        <button
+            class="delete-button"
+            :disabled="seSterge"
+            @click="sterge"
+        >
+          {{ seSterge ? 'Se șterge...' : 'Șterge' }}
+        </button>
       </div>
     </div>
   </div>
@@ -618,5 +714,56 @@ td button {
 .pagination span {
   color: #64748b;
   font-size: 13px;
+}
+
+.delete-button {
+  background-color: #fff0f0;
+  color: #c03939;
+  border: 1px solid #f0caca;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.delete-button:hover:not(:disabled) {
+  background-color: #fce0e0;
+}
+
+.delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.delete-modal h2 {
+  margin-top: 0;
+}
+
+.delete-modal p {
+  line-height: 1.5;
+}
+
+.delete-warning {
+  color: #c03939;
+  font-size: 13px;
+}
+
+.delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.cancel-button {
+  background: #edf1f5;
+  color: #374151;
+  border: 1px solid #d5dbe3;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cancel-button:hover:not(:disabled) {
+  background: #e1e6ed;
 }
 </style>
