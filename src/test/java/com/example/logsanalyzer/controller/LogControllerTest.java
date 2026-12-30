@@ -13,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
+import com.example.logsanalyzer.service.ProgressService;
 
 import java.io.ByteArrayInputStream;
 import java.util.List;
@@ -27,6 +28,9 @@ class LogControllerTest {
     @Mock
     private LogFileService service;
 
+    @Mock
+    private ProgressService progressService;
+
     @InjectMocks
     private LogController controller;
 
@@ -37,8 +41,13 @@ class LogControllerTest {
         when(fisier.getId()).thenReturn(1L);
         when(fisier.getFileName()).thenReturn("test.log");
 
-        when(service.proceseaza(eq("test.log"), any()))
-                .thenReturn(fisier);
+        when(service.proceseaza(
+                eq("test.log"),
+                any(),
+                eq("spring"),
+                eq("test-progress-id"),
+                eq((long) "test log content".getBytes().length)
+        )).thenReturn(fisier);
         when(service.numarIntrari(1L)).thenReturn(3L);
 
         MultipartFile multipartFile = new MockMultipartFile(
@@ -48,10 +57,16 @@ class LogControllerTest {
                 "test log content".getBytes()
         );
 
-        var rezultat = controller.upload(multipartFile);
+        var rezultat = controller.upload(multipartFile, "test-progress-id");
 
         assertNotNull(rezultat);
-        verify(service).proceseaza(eq("test.log"), any());
+        verify(service).proceseaza(
+                eq("test.log"),
+                any(),
+                eq("spring"),
+                eq("test-progress-id"),
+                eq(16L)
+        );
         verify(service).numarIntrari(1L);
     }
 

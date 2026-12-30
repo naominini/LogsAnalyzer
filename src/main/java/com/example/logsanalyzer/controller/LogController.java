@@ -18,6 +18,9 @@ import com.example.logsanalyzer.dto.UserStatisticsDto;
 import com.example.logsanalyzer.dto.DailyStat;
 import com.example.logsanalyzer.dto.FileErrorStat;
 import com.example.logsanalyzer.dto.DailyLevelStat;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import com.example.logsanalyzer.service.ProgressService;
+import java.util.UUID;
 
 import java.io.IOException;
 import java.util.List;
@@ -27,17 +30,56 @@ import java.util.List;
 public class LogController {
 
     private final LogFileService service;
+    private final ProgressService progressService;
 
-    public LogController(LogFileService service) {
+    public LogController(LogFileService service, ProgressService progressService) {
         this.service = service;
+        this.progressService = progressService;
+    }
+
+    @GetMapping(value = "/progress/{id}", produces = "text/event-stream")
+    public SseEmitter progres(@PathVariable String id) {
+        return progressService.creeazaConexiune(id);
     }
 
     @PostMapping("/upload")
     @ResponseStatus(HttpStatus.CREATED)
-    public UploadResponse upload(@RequestParam("file") MultipartFile file) throws IOException {
-        LogFile salvat = service.proceseaza(file.getOriginalFilename(), file.getInputStream());
-        return new UploadResponse(salvat.getId(), salvat.getFileName(),
-                service.numarIntrari(salvat.getId()));
+    public UploadResponse upload(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("progressId") String progressId
+    ) throws IOException {
+
+        try {
+            LogFile salvat = service.proceseaza(
+                    file.getOriginalFilename(),
+                    file.getInputStream(),
+                    "spring",
+                    progressId,
+                    file.getSize()
+            );
+
+            UploadResponse raspuns = new UploadResponse(
+                    salvat.getId(),
+                    salvat.getFileName(),
+                    service.numarIntrari(salvat.getId())
+            );
+
+            progressService.finalizeaza(
+                    progressId,
+                    true,
+                    "Fișierul a fost procesat cu succes."
+            );
+
+            return raspuns;
+
+        } catch (Exception e) {
+            progressService.finalizeaza(
+                    progressId,
+                    false,
+                    "A apărut o eroare la procesarea fișierului."
+            );
+            throw e;
+        }
     }
 
     @GetMapping
