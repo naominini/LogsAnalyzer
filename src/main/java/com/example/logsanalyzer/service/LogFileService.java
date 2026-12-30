@@ -42,19 +42,22 @@ public class LogFileService {
     private final LogParser apacheParser;
     private final int dimensiuneLot;
     private final UserRepository utilizatori;
+    private final ProgressService progressService;
 
     public LogFileService(LogFileRepository fisiere,
                           LogEntryRepository intrari,
                           UserRepository utilizatori,
                           LogParser parser,
                           @Qualifier("apache") LogParser apacheParser,
-                          @Value("${app.upload.dimensiune-lot:1000}") int dimensiuneLot) {
+                          @Value("${app.upload.dimensiune-lot:1000}") int dimensiuneLot,
+                          ProgressService progressService) {
         this.fisiere = fisiere;
         this.intrari = intrari;
         this.utilizatori = utilizatori;
         this.parser = parser;
         this.apacheParser = apacheParser;
         this.dimensiuneLot = dimensiuneLot;
+        this.progressService = progressService;
     }
 
     @Transactional
@@ -63,7 +66,19 @@ public class LogFileService {
     }
 
     @Transactional
-    public LogFile proceseaza(String numeFisier, InputStream continut, String format) throws IOException {
+    public LogFile proceseaza(String numeFisier, InputStream continut, String format)
+            throws IOException {
+        return proceseaza(numeFisier, continut, format, null, -1);
+    }
+
+    @Transactional
+    public LogFile proceseaza(
+            String numeFisier,
+            InputStream continut,
+            String format,
+            String progressId,
+            long dimensiuneTotala
+    ) throws IOException {
 
         LogParser parserSelectat;
 
@@ -82,12 +97,20 @@ public class LogFileService {
         List<LogEntry> lot = new ArrayList<>();
         LogEntry ultima = null;
 
+        long bytesCititi = 0;
+        int ultimulProgres = -1;
+
+        if (progressId != null) {
+            progressService.trimiteProgres(progressId, 0, "Procesarea a început.");
+        }
+
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(continut, StandardCharsets.UTF_8))) {
 
             String linie;
 
             while ((linie = reader.readLine()) != null) {
+
                 if (linie.isBlank()) {
                     continue;
                 }
@@ -123,6 +146,22 @@ public class LogFileService {
                     intrari.saveAll(lot);
                     lot.clear();
                     ultima = null;
+                }
+
+                if (progressId != null && dimensiuneTotala > 0) {
+                    bytesCititi = Math.min(dimensiuneTotala, bytesCititi + linie.getBytes(StandardCharsets.UTF_8).length + 1);
+
+                    int progres = (int) (bytesCititi * 100 / dimensiuneTotala);
+                    progres = Math.min(progres, 99);
+
+                    if (progres > ultimulProgres) {
+                        progressService.trimiteProgres(
+                                progressId,
+                                progres,
+                                "Se procesează fișierul..."
+                        );
+                        ultimulProgres = progres;
+                    }
                 }
             }
         }

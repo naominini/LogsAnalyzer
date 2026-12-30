@@ -45,6 +45,9 @@ class LogFileServiceSecurityTest {
     @Mock
     private LogParser parser;
 
+    @Mock
+    private ProgressService progressService;
+
     private LogFileService service;
 
     @BeforeEach
@@ -55,7 +58,8 @@ class LogFileServiceSecurityTest {
                 utilizatori,
                 parser,
                 parser,
-                1000
+                1000,
+                progressService
         );
 
         User user = new User(
