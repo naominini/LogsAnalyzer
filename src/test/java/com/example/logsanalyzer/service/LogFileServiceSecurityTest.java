@@ -17,6 +17,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
+import com.example.logsanalyzer.entity.LogEntry;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import org.mockito.ArgumentCaptor;
+import com.example.logsanalyzer.entity.LogLevel;
 
 import java.util.List;
 import java.util.Optional;
@@ -123,5 +129,39 @@ class LogFileServiceSecurityTest {
         );
 
         verify(intrari, never()).countByLogFileId(10L);
+    }
+
+    @Test
+    void salveazaNivelulOriginalAlIntrarii() throws Exception {
+        String linie = "2026-11-15 10:23:45 NOTICE Mesaj de monitorizare";
+
+        ParsedLine parsata = new ParsedLine(
+                LocalDateTime.of(2026, 11, 15, 10, 23, 45),
+                LogLevel.OTHER,
+                "Mesaj de monitorizare",
+                "NOTICE"
+        );
+
+        when(parser.parseaza(linie)).thenReturn(Optional.of(parsata));
+
+        when(fisiere.save(any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        ByteArrayInputStream continut = new ByteArrayInputStream(
+                linie.getBytes(StandardCharsets.UTF_8)
+        );
+
+        service.proceseaza("test.log", continut);
+
+        ArgumentCaptor<Iterable<LogEntry>> captor =
+                ArgumentCaptor.forClass(Iterable.class);
+
+        verify(intrari).saveAll(captor.capture());
+
+        LogEntry salvata = captor.getValue().iterator().next();
+
+        assertEquals(LogLevel.OTHER, salvata.getLevel());
+        assertEquals("NOTICE", salvata.getOriginalLevel());
+        assertEquals("Mesaj de monitorizare", salvata.getMessage());
     }
 }

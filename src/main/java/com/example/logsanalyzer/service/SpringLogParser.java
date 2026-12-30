@@ -18,7 +18,7 @@ public class SpringLogParser implements LogParser {
     // data, nivel, restul liniei
     private static final Pattern LINIE = Pattern.compile(
             "^(\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}(?:[.,]\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?)"
-                    + "\\s+(TRACE|DEBUG|INFO|WARN|WARNING|ERROR|FATAL)\\b\\s*(.*)$");
+                    + "\\s+([A-Z]+)\\b\\s*(.*)$");
 
     private final Clock clock;
 
@@ -35,7 +35,7 @@ public class SpringLogParser implements LogParser {
         LocalDateTime timestamp = citesteData(m.group(1));
         LogLevel nivel = citesteNivel(m.group(2));
         String mesaj = curataMesaj(m.group(3));
-        return Optional.of(new ParsedLine(timestamp, nivel, mesaj));
+        return Optional.of(new ParsedLine(timestamp, nivel, mesaj, m.group(2)));
     }
 
     private LocalDateTime citesteData(String text) {

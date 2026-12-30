@@ -1,7 +1,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { statisticiFisier } from '../api/logApi'
+import { statisticiFisier, intrariFisier } from '../api/logApi'
 
 const props = defineProps({
   fisiere: Array,
@@ -22,6 +22,13 @@ const statistici = ref(null)
 const fisierSelectat = ref(null)
 const seIncarca = ref(false)
 const eroare = ref('')
+
+const intrari = ref([])
+const nivelSelectat = ref('')
+const pagina = ref(0)
+const totalPagini = ref(0)
+const seIncarcaIntrari = ref(false)
+const eroareIntrari = ref('')
 
 const fisiereAfisate = computed(() => {
   let rezultat = [...props.fisiere]
@@ -57,6 +64,13 @@ async function afiseazaStatistici(fisier) {
   eroare.value = ''
   statistici.value = null
   fisierSelectat.value = fisier
+
+  intrari.value = []
+  nivelSelectat.value = ''
+  pagina.value = 0
+  totalPagini.value = 0
+  eroareIntrari.value = ''
+
   seIncarca.value = true
 
   try {
@@ -66,6 +80,44 @@ async function afiseazaStatistici(fisier) {
   } finally {
     seIncarca.value = false
   }
+
+  await incarcaIntrari()
+}
+
+async function incarcaIntrari() {
+  if (!fisierSelectat.value) return
+
+  seIncarcaIntrari.value = true
+  eroareIntrari.value = ''
+
+  try {
+    const rezultat = await intrariFisier(
+        fisierSelectat.value.id,
+        nivelSelectat.value,
+        pagina.value,
+        20
+    )
+
+    intrari.value = rezultat.content
+    totalPagini.value = rezultat.totalPages
+  } catch (error) {
+    eroareIntrari.value = 'Nu s-au putut încărca intrările din fișier.'
+  } finally {
+    seIncarcaIntrari.value = false
+  }
+}
+
+function schimbaNivel(nivel) {
+  nivelSelectat.value = nivel
+  pagina.value = 0
+  incarcaIntrari()
+}
+
+function schimbaPagina(nouaPagina) {
+  if (nouaPagina < 0 || nouaPagina >= totalPagini.value) return
+
+  pagina.value = nouaPagina
+  incarcaIntrari()
 }
 
 function inchideStatistici() {
@@ -171,6 +223,72 @@ function inchideStatistici() {
                 width: (stat.total / Math.max(...statistici.map(s => s.total)) * 100) + '%'
               }"
             ></div>
+          </div>
+        </div>
+        <div class="entries-section">
+          <h3>Intrări în fișier</h3>
+
+          <div class="entries-filter">
+            <button
+                :class="{ active: nivelSelectat === '' }"
+                @click="schimbaNivel('')"
+            >
+              Toate
+            </button>
+
+            <button
+                v-for="nivel in ['ERROR', 'WARN', 'INFO', 'DEBUG', 'OTHER']"
+                :key="nivel"
+                :class="{ active: nivelSelectat === nivel }"
+                @click="schimbaNivel(nivel)"
+            >
+              {{ nivel }}
+            </button>
+          </div>
+
+          <p v-if="seIncarcaIntrari">Se încarcă intrările...</p>
+          <p v-else-if="eroareIntrari" class="error">{{ eroareIntrari }}</p>
+          <p v-else-if="intrari.length === 0">
+            Nu există intrări pentru acest filtru.
+          </p>
+
+          <div v-else class="entries-list">
+            <div
+                v-for="(intrare, index) in intrari"
+                :key="index"
+                class="entry"
+                :class="'entry-' + intrare.level.toLowerCase()"
+            >
+              <div class="entry-header">
+                <strong>
+                  {{ intrare.level }}
+                  <span v-if="intrare.originalLevel && intrare.originalLevel !== intrare.level">
+                    ({{ intrare.originalLevel }})
+                  </span>
+                </strong>
+                <span>{{ new Date(intrare.timestamp).toLocaleString('ro-RO') }}</span>
+              </div>
+
+              <p>{{ intrare.message }}</p>
+            </div>
+          </div>
+
+          <div v-if="totalPagini > 1" class="pagination">
+            <button
+                :disabled="pagina === 0"
+                @click="schimbaPagina(pagina - 1)"
+            >
+              Anterior
+            </button>
+
+            <span>Pagina {{ pagina + 1 }} din {{ totalPagini }}</span>
+
+            <button
+                :disabled="pagina >= totalPagini - 1"
+                @click="schimbaPagina(pagina + 1)"
+            >
+              Următoarea
+            </button>
           </div>
         </div>
       </div>
@@ -373,5 +491,132 @@ td button {
 
 .table-container th {
   background: #eef1f6;
+}
+
+/* Secțiunea intrărilor */
+.entries-section {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid #e1e5eb;
+}
+
+.entries-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.entries-filter button {
+  background: #edf2ff;
+  color: #3659a5;
+  border: 1px solid #d5def5;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.entries-filter button:hover {
+  background: #dce6fc;
+}
+
+.entries-filter button.active {
+  background: #6486c5;
+  color: white;
+  border-color: #6486c5;
+}
+
+/* Lista mesajelor */
+.entries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.entry {
+  background: white;
+  padding: 14px;
+  border: 1px solid #e1e5eb;
+  border-left: 4px solid #94a3b8;
+  border-radius: 8px;
+}
+
+.entry-error {
+  border-left-color: #dc5555;
+}
+
+.entry-warn {
+  border-left-color: #e5a33b;
+}
+
+.entry-info {
+  border-left-color: #36a2eb;
+}
+
+.entry-debug {
+  border-left-color: #6486c5;
+}
+
+.entry-other {
+  border-left-color: #94a3b8;
+}
+
+.entry-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.entry-header strong {
+  color: #374151;
+  font-size: 12px;
+}
+
+.entry-header span {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.entry p {
+  margin: 0;
+  color: #333;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Paginare */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.pagination button {
+  background: #edf2ff;
+  color: #3659a5;
+  border: 1px solid #d5def5;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #dce6fc;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination span {
+  color: #64748b;
+  font-size: 13px;
 }
 </style>

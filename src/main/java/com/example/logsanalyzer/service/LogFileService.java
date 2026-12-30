@@ -96,14 +96,26 @@ public class LogFileService {
 
                 if (parsata.isPresent()) {
                     ParsedLine p = parsata.get();
-                    ultima = new LogEntry(p.timestamp(), p.level(), p.message(), fisier);
+                    ultima = new LogEntry(
+                            p.timestamp(),
+                            p.level(),
+                            p.message(),
+                            p.originalLevel(),
+                            fisier
+                    );
                     lot.add(ultima);
 
                 } else if (ultima != null) {
                     ultima.setMessage(ultima.getMessage() + "\n" + linie);
 
                 } else {
-                    ultima = new LogEntry(LocalDateTime.now(), LogLevel.OTHER, linie, fisier);
+                    ultima = new LogEntry(
+                            LocalDateTime.now(),
+                            LogLevel.OTHER,
+                            linie,
+                            null,
+                            fisier
+                    );
                     lot.add(ultima);
                 }
 
