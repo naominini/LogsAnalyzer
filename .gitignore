@@ -46,3 +46,7 @@ admin-test.http
 
 exemple/test-logs-analyzer.log
 exemple/test-progress.log
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/

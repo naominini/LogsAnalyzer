@@ -179,6 +179,13 @@ public class LogFileService {
         );
     }
 
+    @Transactional
+    public void stergeFisier(Long fisierId) {
+        verificaFisier(fisierId);
+
+        fisiere.deleteById(fisierId);
+    }
+
     public long numarIntrari(Long fisierId) {
         verificaFisier(fisierId);
         return intrari.countByLogFileId(fisierId);
