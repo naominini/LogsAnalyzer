@@ -43,3 +43,6 @@ frontend/dist/
 
 auth-test.http
 admin-test.http
+
+exemple/test-logs-analyzer.log
+exemple/test-progress.log
