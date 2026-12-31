@@ -59,10 +59,16 @@ docker compose down
 
 ## Teste
 
-Backend:
+Backend (dacă Maven este configurat):
 
 ```bash
 mvn test
+```
+
+Alternativ, pe Windows, folosind Maven Wrapper:
+
+```powershell
+.\mvnw.cmd test
 ```
 
 Frontend E2E (din folderul `frontend`):
