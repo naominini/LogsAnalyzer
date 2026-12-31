@@ -15,16 +15,16 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${INITIAL_ADMIN_EMAIL}")
+    @Value("${INITIAL_ADMIN_EMAIL:admin@example.com}")
     private String adminEmail;
 
-    @Value("${INITIAL_ADMIN_PASSWORD}")
+    @Value("${INITIAL_ADMIN_PASSWORD:test123}")
     private String adminPassword;
 
-    @Value("${INITIAL_USER_EMAIL}")
+    @Value("${INITIAL_USER_EMAIL:user@example.com}")
     private String userEmail;
 
-    @Value("${INITIAL_USER_PASSWORD}")
+    @Value("${INITIAL_USER_PASSWORD:test123}")
     private String userPassword;
 
     public DataInitializer(
